@@ -49,6 +49,7 @@ _just() {
 '--clear-shell-args[Clear shell arguments]' \
 '(-q --quiet)-n[Print what just would do without doing it]' \
 '(-q --quiet)--dry-run[Print what just would do without doing it]' \
+'--exec[Replace just process with the final command (Unix only)]' \
 '--explain[Print recipe doc comment before running it]' \
 '(-f --justfile -d --working-directory)-g[Use global justfile]' \
 '(-f --justfile -d --working-directory)--global-justfile[Use global justfile]' \

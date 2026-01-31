@@ -51,6 +51,7 @@ set edit:completion:arg-completer[just] = {|@words|
             cand --clear-shell-args 'Clear shell arguments'
             cand -n 'Print what just would do without doing it'
             cand --dry-run 'Print what just would do without doing it'
+            cand --exec 'Replace just process with the final command (Unix only)'
             cand --explain 'Print recipe doc comment before running it'
             cand -g 'Use global justfile'
             cand --global-justfile 'Use global justfile'

@@ -23,6 +23,7 @@ pub(crate) struct Config {
   pub(crate) dotenv_path: Option<PathBuf>,
   pub(crate) dry_run: bool,
   pub(crate) dump_format: DumpFormat,
+  pub(crate) exec: bool,
   pub(crate) explain: bool,
   pub(crate) highlight: bool,
   pub(crate) invocation_directory: PathBuf,
@@ -106,6 +107,7 @@ mod arg {
   pub(crate) const DOTENV_PATH: &str = "DOTENV-PATH";
   pub(crate) const DRY_RUN: &str = "DRY-RUN";
   pub(crate) const DUMP_FORMAT: &str = "DUMP-FORMAT";
+  pub(crate) const EXEC: &str = "EXEC";
   pub(crate) const EXPLAIN: &str = "EXPLAIN";
   pub(crate) const GLOBAL_JUSTFILE: &str = "GLOBAL-JUSTFILE";
   pub(crate) const HIGHLIGHT: &str = "HIGHLIGHT";
@@ -256,6 +258,13 @@ impl Config {
           .default_value("just")
           .value_name("FORMAT")
           .help("Dump justfile as <FORMAT>"),
+      )
+      .arg(
+        Arg::new(arg::EXEC)
+          .long("exec")
+          .env("JUST_EXEC")
+          .action(ArgAction::SetTrue)
+          .help("Replace just process with the final command (Unix only)"),
       )
       .arg(
         Arg::new(arg::EXPLAIN)
@@ -824,6 +833,7 @@ impl Config {
         .get_one::<DumpFormat>(arg::DUMP_FORMAT)
         .unwrap()
         .clone(),
+      exec: matches.get_flag(arg::EXEC),
       explain,
       highlight: !matches.get_flag(arg::NO_HIGHLIGHT),
       invocation_directory: env::current_dir().context(config_error::CurrentDirContext)?,

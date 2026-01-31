@@ -210,11 +210,14 @@ impl<'src> Justfile<'src> {
     }
 
     let ran = Ran::default();
-    for invocation in invocations {
+    let invocation_count = invocations.len();
+    for (i, invocation) in invocations.into_iter().enumerate() {
+      let is_last = i == invocation_count - 1;
       Self::run_recipe(
         &invocation.arguments,
         config,
         &dotenv,
+        is_last && config.exec,
         false,
         &ran,
         invocation.recipe,
@@ -262,6 +265,7 @@ impl<'src> Justfile<'src> {
     arguments: &[Vec<String>],
     config: &Config,
     dotenv: &BTreeMap<String, String>,
+    exec: bool,
     is_dependency: bool,
     ran: &Ran,
     recipe: &Recipe<'src>,
@@ -318,7 +322,9 @@ impl<'src> Justfile<'src> {
       search,
     )?;
 
-    recipe.run(&context, &scope, &positional, is_dependency)?;
+    // Only exec if there are no subsequent dependencies to run
+    let should_exec = exec && recipe.subsequents().is_empty();
+    recipe.run(&context, &scope, &positional, is_dependency, should_exec)?;
 
     Self::run_dependencies(
       config,
@@ -371,7 +377,7 @@ impl<'src> Justfile<'src> {
         for (recipe, arguments) in evaluated {
           handles.push(thread_scope.spawn(move || {
             Self::run_recipe(
-              &arguments, config, dotenv, true, ran, recipe, scopes, search,
+              &arguments, config, dotenv, false, true, ran, recipe, scopes, search,
             )
           }));
         }
@@ -385,7 +391,7 @@ impl<'src> Justfile<'src> {
     } else {
       for (recipe, arguments) in evaluated {
         Self::run_recipe(
-          &arguments, config, dotenv, true, ran, recipe, scopes, search,
+          &arguments, config, dotenv, false, true, ran, recipe, scopes, search,
         )?;
       }
     }

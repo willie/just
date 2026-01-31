@@ -55,6 +55,7 @@ complete -c just -l usage -d 'Print recipe usage information' -r
 complete -c just -l check -d 'Run `--fmt` in \'check\' mode. Exits with 0 if justfile is formatted correctly. Exits with 1 and prints a diff if formatting is required.'
 complete -c just -l clear-shell-args -d 'Clear shell arguments'
 complete -c just -s n -l dry-run -d 'Print what just would do without doing it'
+complete -c just -l exec -d 'Replace just process with the final command (Unix only)'
 complete -c just -l explain -d 'Print recipe doc comment before running it'
 complete -c just -s g -l global-justfile -d 'Use global justfile'
 complete -c just -l highlight -d 'Highlight echoed recipe lines in bold'

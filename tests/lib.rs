@@ -72,6 +72,7 @@ mod equals;
 mod error_messages;
 mod evaluate;
 mod examples;
+mod exec;
 mod explain;
 mod export;
 mod fallback;

@@ -207,6 +207,7 @@ impl<'src, D> Recipe<'src, D> {
     scope: &Scope<'src, 'run>,
     positional: &[String],
     is_dependency: bool,
+    exec: bool,
   ) -> RunResult<'src, ()> {
     let color = context.config.color.stderr().banner();
     let prefix = color.prefix();
@@ -225,9 +226,9 @@ impl<'src, D> Recipe<'src, D> {
     let evaluator = Evaluator::new(context, is_dependency, scope);
 
     if self.is_script() {
-      self.run_script(context, scope, positional, evaluator)
+      self.run_script(context, scope, positional, evaluator, exec)
     } else {
-      self.run_linewise(context, scope, positional, evaluator)
+      self.run_linewise(context, scope, positional, evaluator, exec)
     }
   }
 
@@ -237,6 +238,7 @@ impl<'src, D> Recipe<'src, D> {
     scope: &Scope<'src, 'run>,
     positional: &[String],
     mut evaluator: Evaluator<'src, 'run>,
+    exec: bool,
   ) -> RunResult<'src, ()> {
     let config = &context.config;
 
@@ -334,6 +336,24 @@ impl<'src, D> Recipe<'src, D> {
         &context.module.unexports,
       );
 
+      // Check if this is the last line and we should exec
+      let is_last_line = lines.peek().is_none();
+      if exec && is_last_line {
+        #[cfg(unix)]
+        {
+          use std::os::unix::process::CommandExt;
+          let error = cmd.exec();
+          return Err(Error::Io {
+            recipe: self.name(),
+            io_error: error,
+          });
+        }
+        #[cfg(not(unix))]
+        {
+          // On non-Unix platforms, fall through to normal execution
+        }
+      }
+
       let (result, caught) = cmd.status_guard();
 
       match result {
@@ -377,6 +397,7 @@ impl<'src, D> Recipe<'src, D> {
     scope: &Scope<'src, 'run>,
     positional: &[String],
     mut evaluator: Evaluator<'src, 'run>,
+    exec: bool,
   ) -> RunResult<'src, ()> {
     let config = &context.config;
 
@@ -483,6 +504,23 @@ impl<'src, D> Recipe<'src, D> {
       scope,
       &context.module.unexports,
     );
+
+    // If exec mode is enabled, replace the current process
+    if exec {
+      #[cfg(unix)]
+      {
+        use std::os::unix::process::CommandExt;
+        let error = command.exec();
+        return Err(Error::Io {
+          recipe: self.name(),
+          io_error: error,
+        });
+      }
+      #[cfg(not(unix))]
+      {
+        // On non-Unix platforms, fall through to normal execution
+      }
+    }
 
     // run it!
     let (result, caught) = command.status_guard();
